@@ -1,13 +1,34 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useImperativeHandle } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { VRButton } from './vr-button';
 
-const Scene: React.FC = () => {
+export interface SceneControls {
+  changeCubeColor: (color: string) => void;
+}
+
+interface SceneProps {
+  setControls?: (controls: SceneControls) => void;
+}
+
+const Scene: React.FC<SceneProps> = ({ setControls }) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const [renderer, setRenderer] = useState<THREE.WebGLRenderer | null>(null);
+  const cubeRef = useRef<THREE.Mesh>();
+
+  const controls: SceneControls = {
+    changeCubeColor: (color: string) => {
+      if (cubeRef.current) {
+        (cubeRef.current.material as THREE.MeshStandardMaterial).color.set(color);
+      }
+    },
+  };
+
+  if (setControls) {
+      setControls(controls);
+  }
 
   useEffect(() => {
     if (!mountRef.current) return;
@@ -32,9 +53,9 @@ const Scene: React.FC = () => {
     setRenderer(rendererInstance);
 
     // Controls
-    const controls = new OrbitControls(camera, rendererInstance.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
+    const orbitControls = new OrbitControls(camera, rendererInstance.domElement);
+    orbitControls.enableDamping = true;
+    orbitControls.dampingFactor = 0.05;
 
     // Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
@@ -64,10 +85,11 @@ const Scene: React.FC = () => {
     cube.position.set(0, 0.5, 0);
     cube.castShadow = true;
     scene.add(cube);
+    cubeRef.current = cube;
 
     // Animation loop
     const animate = () => {
-      controls.update();
+      orbitControls.update();
       rendererInstance.render(scene, camera);
     };
     rendererInstance.setAnimationLoop(animate);
@@ -101,7 +123,7 @@ const Scene: React.FC = () => {
           }
       });
     };
-  }, []);
+  }, [setControls]);
 
   return (
     <div ref={mountRef} className="w-full h-full rounded-lg overflow-hidden shadow-lg border">
