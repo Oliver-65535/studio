@@ -18,7 +18,7 @@ export default function Header() {
         <span className="">VisuHome</span>
       </div>
       <div className="ml-auto md:hidden">
-        <SidebarTrigger asChild>
+        <SidebarTrigger>
             <Button variant="outline" size="icon" />
         </SidebarTrigger>
       </div>
